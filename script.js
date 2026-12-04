@@ -54,7 +54,7 @@ const photoGroups = [
 const audioFiles = {podcast:'https://www.youtube.com/watch?v=y_OaqHR7i7g',psa:''}; // e.g. 'media/podcast.mp3'
 const videoLinks = {
     montage: 'https://www.youtube.com/watch?v=GfEBPvPhdoU',
-    vertical: 'https://www.youtube.com/shorts/YOUR_VIDEO_ID'
+    vertical: 'https://www.youtube.com/shorts/IOz1fuQpeZo'
 };
 const menu=document.querySelector('.menu');
 menu.addEventListener('click',()=>{const open=document.querySelector('nav').classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
