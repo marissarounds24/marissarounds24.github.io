@@ -270,41 +270,24 @@ function embedURL(value) {
 }
 
 // Create Embedded Video Player
-// Landscape videos use 16:9.
-// Vertical videos use 9:16.
-function createEmbed(src, title, vertical = false) {
+// Existing CSS controls landscape and vertical video sizing.
+function createEmbed(src, title) {
     const frame = document.createElement("iframe");
 
     frame.src = src;
     frame.title = title;
     frame.allowFullscreen = true;
-    frame.loading = "lazy";
 
     frame.allow =
-        "accelerometer; autoplay; clipboard-write; " +
-        "encrypted-media; gyroscope; picture-in-picture; " +
-        "web-share; fullscreen";
+        "accelerometer; autoplay; encrypted-media; " +
+        "gyroscope; picture-in-picture; fullscreen";
 
     frame.referrerPolicy = "strict-origin-when-cross-origin";
-
-    frame.style.width = "100%";
-    frame.style.aspectRatio = vertical ? "9 / 16" : "16 / 9";
-    frame.style.height = "auto";
-    frame.style.border = "0";
-    frame.style.borderRadius = "8px";
-    frame.style.display = "block";
-
-    // Vertical video styling
-    if (vertical) {
-        frame.style.maxWidth = "360px";
-        frame.style.margin = "0 auto";
-    }
 
     return frame;
 }
 
 // Audio Players
-// Supports YouTube, Vimeo, and local audio files.
 document.querySelectorAll("[data-audio]").forEach(el => {
     const type = el.dataset.audio;
     const src = audioFiles[type];
@@ -317,26 +300,57 @@ document.querySelectorAll("[data-audio]").forEach(el => {
     const embed = embedURL(src);
 
     if (embed) {
-        // YouTube or Vimeo podcast
+        // YouTube Podcast
         const frame = createEmbed(
-            embed,
-            type + " recording",
-            false
+            embed.replace(
+                "www.youtube-nocookie.com",
+                "www.youtube.com"
+            ),
+            "Podcast"
         );
 
+        frame.style.cssText =
+            "display:block;" +
+            "width:100%;" +
+            "height:auto;" +
+            "aspect-ratio:16/9;" +
+            "min-height:200px;" +
+            "border:0;";
+
         el.append(frame);
+
+        // Fallback link to YouTube
+        const link = document.createElement("a");
+
+        link.href = src;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Watch podcast on YouTube";
+
+        el.append(link);
+
     } else {
-        // Local MP3, WAV, M4A, or direct audio URL
+        // Local PSA Audio Player
         const audio = document.createElement("audio");
 
         audio.controls = true;
         audio.preload = "metadata";
-        audio.style.width = "100%";
+
+        audio.style.cssText =
+            "display:block;" +
+            "width:100%;" +
+            "min-height:54px;";
 
         audio.addEventListener("error", () => {
             note(
                 el,
-                "Audio could not be loaded. Check the filename and path."
+                "Unable to load PSA. Check the exact filename and extension: " + src
+            );
+
+            console.error(
+                "Audio error:",
+                audio.error,
+                audio.src
             );
         });
 
@@ -354,11 +368,11 @@ document.querySelectorAll("[data-video]").forEach(el => {
     if (src) {
         const frame = createEmbed(
             src,
-            type + " video",
-            type === "vertical"
+            type + " video"
         );
 
         el.append(frame);
+
     } else {
         note(el, "Public or unlisted video link to be added.");
     }
