@@ -1,5 +1,5 @@
 
- // Photography
+// Photography
 const photoGroups = [
     {
         title: "Rule of Thirds",
@@ -54,7 +54,6 @@ const photoGroups = [
 ];
 
 // Audio Projects
-// Supports YouTube links and local audio files.
 const audioFiles = {
     podcast: "https://www.youtube.com/watch?v=y_OaqHR7i7g",
     psa: "media/COM222- PSA.mp3"
@@ -234,7 +233,9 @@ function embedURL(value) {
             const id = host === "youtu.be"
                 ? u.pathname.split("/")[1]
                 : u.searchParams.get("v") ||
-                  u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
+                  u.pathname.match(
+                      /^\/(?:shorts|embed|live)\/([^/]+)/
+                  )?.[1];
 
             if (id && /^[\w-]{11}$/.test(id)) {
                 return "https://www.youtube-nocookie.com/embed/" + id;
@@ -269,7 +270,9 @@ function embedURL(value) {
 }
 
 // Create Embedded Video Player
-function createEmbed(src, title) {
+// Landscape videos use 16:9.
+// Vertical videos use 9:16.
+function createEmbed(src, title, vertical = false) {
     const frame = document.createElement("iframe");
 
     frame.src = src;
@@ -285,16 +288,23 @@ function createEmbed(src, title) {
     frame.referrerPolicy = "strict-origin-when-cross-origin";
 
     frame.style.width = "100%";
-    frame.style.aspectRatio = "16 / 9";
+    frame.style.aspectRatio = vertical ? "9 / 16" : "16 / 9";
     frame.style.height = "auto";
     frame.style.border = "0";
     frame.style.borderRadius = "8px";
+    frame.style.display = "block";
+
+    // Vertical video styling
+    if (vertical) {
+        frame.style.maxWidth = "360px";
+        frame.style.margin = "0 auto";
+    }
 
     return frame;
 }
 
 // Audio Players
-// Automatically detects YouTube/Vimeo links or audio files.
+// Supports YouTube, Vimeo, and local audio files.
 document.querySelectorAll("[data-audio]").forEach(el => {
     const type = el.dataset.audio;
     const src = audioFiles[type];
@@ -308,7 +318,12 @@ document.querySelectorAll("[data-audio]").forEach(el => {
 
     if (embed) {
         // YouTube or Vimeo podcast
-        const frame = createEmbed(embed, type + " recording");
+        const frame = createEmbed(
+            embed,
+            type + " recording",
+            false
+        );
+
         el.append(frame);
     } else {
         // Local MP3, WAV, M4A, or direct audio URL
@@ -316,14 +331,18 @@ document.querySelectorAll("[data-audio]").forEach(el => {
 
         audio.controls = true;
         audio.preload = "metadata";
-        audio.src = src;
         audio.style.width = "100%";
 
-        el.append(audio);
-
         audio.addEventListener("error", () => {
-            note(el, "Audio could not be loaded. Check the filename and path.");
+            note(
+                el,
+                "Audio could not be loaded. Check the filename and path."
+            );
         });
+
+        audio.src = src;
+
+        el.append(audio);
     }
 });
 
@@ -333,7 +352,12 @@ document.querySelectorAll("[data-video]").forEach(el => {
     const src = embedURL(videoLinks[type]);
 
     if (src) {
-        const frame = createEmbed(src, type + " video");
+        const frame = createEmbed(
+            src,
+            type + " video",
+            type === "vertical"
+        );
+
         el.append(frame);
     } else {
         note(el, "Public or unlisted video link to be added.");
