@@ -52,7 +52,10 @@ const photoGroups = [
   }
 ];
 const audioFiles = {podcast:'',psa:''}; // e.g. 'media/podcast.mp3'
-const videoLinks = {montage:'',vertical:''}; // YouTube or Vimeo public/unlisted URL
+const videoLinks = {
+    montage: 'https://www.youtube.com/watch?v=GfEBPvPhdoU',
+    vertical: 'https://www.youtube.com/shorts/YOUR_VIDEO_ID'
+};
 const menu=document.querySelector('.menu');
 menu.addEventListener('click',()=>{const open=document.querySelector('nav').classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
 const gallery=document.querySelector('#gallery');
