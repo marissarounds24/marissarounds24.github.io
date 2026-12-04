@@ -51,7 +51,7 @@ const photoGroups = [
     ]
   }
 ];
-const audioFiles = {podcast:'',psa:''}; // e.g. 'media/podcast.mp3'
+const audioFiles = {podcast:'https://www.youtube.com/watch?v=y_OaqHR7i7g',psa:''}; // e.g. 'media/podcast.mp3'
 const videoLinks = {
     montage: 'https://www.youtube.com/watch?v=GfEBPvPhdoU',
     vertical: 'https://www.youtube.com/shorts/YOUR_VIDEO_ID'
